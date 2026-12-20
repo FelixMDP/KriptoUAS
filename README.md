@@ -31,11 +31,11 @@ Buka **http://127.0.0.1:5000** di browser.
 
 ### Deploy demo publik ke Render
 
-File `render.yaml` menyiapkan layanan web Render dengan `PUBLIC_DEMO=true`. Dalam mode publik, generator domain hanya menerima domain latihan `.test`; DNS tidak dijalankan pada hasil generator. Pemeriksaan DNS terpisah hanya memeriksa domain persis dalam allowlist `PUBLIC_DNS_ALLOWLIST` dan memerlukan token `PUBLIC_DNS_CHECK_TOKEN`. Atur keduanya di **Render → service → Environment**: isi allowlist dengan domain yang Anda kontrol, dipisahkan koma, dan token rahasia acak minimal 32 karakter. Pemeriksaan DNS tidak pernah dilakukan pada varian generator. Enrichment domain tetap dinonaktifkan. QR latihan mendukung pembuatan QR kustom dari teks atau URL HTTP/HTTPS (maksimal 2048 karakter). Scanner tidak mengikuti redirect atau membuat permintaan jaringan ke URL yang dipindai.
+File `render.yaml` menyiapkan layanan web Render dengan `PUBLIC_DEMO=true`. Dalam mode publik, generator dan enrichment domain serta pembuatan QR kustom dinonaktifkan; scanner tidak mengikuti redirect atau membuat permintaan ke URL yang dipindai.
 
 1. Push proyek ke repository Git yang dapat diakses akun Render.
 2. Di Render, pilih **New + → Blueprint**, hubungkan repository, lalu deploy service dari `render.yaml`.
-3. Setelah build berhasil, gunakan URL `*.onrender.com` yang ditampilkan Render. Untuk mencoba generator, gunakan domain seperti `bank-latihan.test`; unduh hasil QR kustom dari halaman QR Latihan.
+3. Setelah build berhasil, gunakan URL `*.onrender.com` yang ditampilkan Render.
 
 Render memerlukan akun dan repository Git yang terhubung; file konfigurasi ini tidak dapat membuat atau menerbitkan service tanpa keduanya. Untuk menjalankan fitur lengkap secara lokal, gunakan instruksi di atas.
 

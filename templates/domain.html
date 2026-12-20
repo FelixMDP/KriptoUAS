@@ -2,34 +2,11 @@
 {% block content %}
 <h2>🔤 Phishing Domain Generator</h2>
 {% if public_demo %}
-<p class="panel">Mode latihan publik: generator hanya menerima domain khusus berakhiran <code>.test</code> (contoh: <code>bank-latihan.test</code>). DNS tidak dijalankan pada varian generator.</p>
-<section class="panel">
-  <h3>Cek DNS domain yang diizinkan</h3>
-  <p class="muted">Hanya memeriksa domain persis dalam allowlist; tidak memeriksa varian generator.</p>
-  {% if not dns_allowlist %}
-  <p class="muted">Pengelola belum mengatur <code>PUBLIC_DNS_ALLOWLIST</code> di environment Render.</p>
-  {% elif not public_dns_check_enabled %}
-  <p class="muted">Pengelola belum mengatur token <code>PUBLIC_DNS_CHECK_TOKEN</code> di environment Render.</p>
-  {% else %}
-  <form method="post" action="/domain/dns-check" class="row">
-    <select name="domain" required>
-      {% for d in dns_allowlist %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
-    </select>
-    <input type="password" name="token" placeholder="Token akses DNS" autocomplete="off" required>
-    <button type="submit">Cek DNS</button>
-  </form>
-  {% endif %}
-  {% if dns_result %}
-  <p><b>{{ dns_result.domain }}</b>:
-    {% if dns_result.ips %}IP ditemukan: <span class="mono">{{ dns_result.ips|join(', ') }}</span>
-    {% else %}tidak ada alamat IP yang ter-resolve{% endif %}
-  </p>
-  {% endif %}
-</section>
-{% endif %}
+<p class="panel">Generator domain dinonaktifkan pada demo publik. Jalankan aplikasi secara lokal untuk menggunakan fitur ini.</p>
+{% else %}
 <form method="post" class="panel" id="dform">
   <div class="row">
-    <input name="domain" placeholder="{{ 'contoh: bank-latihan.test' if public_demo else 'contoh: paypal.com atau bca.co.id' }}" value="{{ domain or '' }}" required>
+    <input name="domain" placeholder="contoh: paypal.com atau bca.co.id" value="{{ domain or '' }}" required>
     <button type="submit">Generate</button>
   </div>
   <details {{ 'open' if domain is not defined }}>
@@ -39,12 +16,11 @@
       <label><input type="checkbox" name="tech" value="{{ t }}" {{ 'checked' if t in selected }}> {{ t }}</label>
       {% endfor %}
     </div>
-    {% if not public_demo %}
     <label><input type="checkbox" name="check_dns" {{ 'checked' if check_dns }}> Cek DNS (apakah domain sudah terdaftar/aktif) untuk</label>
     <input type="number" name="limit" value="{{ limit }}" min="10" max="1000" class="small"> varian paling mirip
-    {% endif %}
   </details>
 </form>
+{% endif %}
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 
 {% if rows is defined %}

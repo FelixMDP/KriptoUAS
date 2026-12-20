@@ -2,11 +2,12 @@
 {% block content %}
 <h2>🧪 QR Code Latihan (Security Awareness)</h2>
 <p class="muted">Semua contoh memakai domain fiktif/contoh. Klik kanan → simpan gambar, lalu coba upload di halaman <a href="/qr">Quishing Scanner</a>.</p>
+{% if not public_demo %}
 <form method="post" class="panel row">
-  <input name="payload" placeholder="Buat QR sendiri: ketik URL HTTP/HTTPS atau teks" class="wide" maxlength="2048">
+  <input name="payload" placeholder="Buat QR sendiri: ketik URL/teks" class="wide">
   <button>Buat QR</button>
 </form>
-{% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% endif %}
 {% if custom %}
 <div class="panel result"><img src="{{ custom.img }}" class="qr" alt=""><div>{% set a = custom.analysis %}{% include "_analysis.html" %}
 <a download="qr_custom.png" href="{{ custom.img }}">⬇ download PNG</a></div></div>
