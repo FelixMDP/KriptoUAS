@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📷 Quishing Scanner</h2>
+<form method="post" enctype="multipart/form-data" class="panel">
+  <p>Upload satu atau beberapa gambar berisi QR code (bisa foto dari HP), <b>atau</b> tempel isi/URL secara manual.</p>
+  <input type="file" name="images" accept="image/*" multiple capture="environment">
+  <input name="manual" placeholder="atau tempel URL di sini, mis. https://bit.ly/xxxx" class="wide">
+  {% if public_demo %}
+  <p class="muted">Mode demo publik tidak mengikuti redirect atau membuat permintaan jaringan ke URL yang dipindai.</p>
+  {% else %}
+  <label><input type="checkbox" name="follow" {{ 'checked' if follow }}> Ikuti redirect (butuh internet, hanya HEAD request)</label>
+  {% endif %}
+  <button type="submit">Scan</button>
+</form>
+{% for e in errors %}<p class="err">{{ e }}</p>{% endfor %}
+{% for r in results %}
+<div class="panel result">
+  {% if r.thumb %}<img src="{{ r.thumb }}" class="thumb" alt="">{% endif %}
+  <div>
+    <p class="muted small">Sumber: {{ r.source }}</p>
+    {% set a = r.analysis %}{% include "_analysis.html" %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

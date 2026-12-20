@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PhishGuard Demo{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="/">🛡️ PhishGuard <span>Demo</span></a>
+  <nav>
+    <a href="/domain" class="{{ 'on' if request.path.startswith('/domain') or request.path.startswith('/enrich') }}">Domain Generator</a>
+    <a href="/qr" class="{{ 'on' if request.path == '/qr' }}">Quishing Scanner</a>
+    <a href="/samples" class="{{ 'on' if request.path == '/samples' }}">QR Latihan</a>
+    <a href="/learn" class="{{ 'on' if request.path == '/learn' }}">Materi</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>Demo edukasi & defensif — UAS Kriptografi. Jangan gunakan untuk menipu orang lain.</footer>
+</body>
+</html>

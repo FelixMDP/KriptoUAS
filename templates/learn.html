@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📚 Materi Singkat</h2>
+<div class="prose">
+<h3>1. Teknik domain phishing</h3>
+<table>
+<tr><th>Teknik</th><th>Contoh</th><th>Penjelasan</th></tr>
+<tr><td>Omission</td><td class="mono">gogle.com</td><td>Satu huruf dihapus, memanfaatkan salah ketik.</td></tr>
+<tr><td>Repetition</td><td class="mono">gooogle.com</td><td>Huruf digandakan.</td></tr>
+<tr><td>Transposition</td><td class="mono">goolge.com</td><td>Dua huruf bersebelahan ditukar.</td></tr>
+<tr><td>Keyboard adjacency</td><td class="mono">gmai<b>k</b>.com</td><td>Tombol tetangga di keyboard QWERTY.</td></tr>
+<tr><td>Homoglyph (ASCII)</td><td class="mono">paypa1.com, rnicrosoft.com</td><td>Karakter yang mirip: l↔1, o↔0, rn↔m.</td></tr>
+<tr><td>IDN homograph</td><td class="mono">аpple.com</td><td>Huruf "а" Cyrillic (U+0430) identik dengan "a" Latin. Di DNS disimpan sebagai punycode <span class="mono">xn--pple-43d.com</span>.</td></tr>
+<tr><td>Bitsquatting</td><td class="mono">foogle.com</td><td>'g' = 0x67, dibalik 1 bit → 0x66 = 'f'. Error memori bisa membuat perangkat meminta domain ini.</td></tr>
+<tr><td>TLD swap</td><td class="mono">google.co</td><td>Mengganti ekstensi domain.</td></tr>
+<tr><td>Subdomain abuse</td><td class="mono">apple.com.evil.xyz</td><td>Domain sebenarnya adalah evil.xyz, nama merek hanya subdomain.</td></tr>
+</table>
+
+<h3>2. Sisi kriptografi & encoding</h3>
+<ul>
+  <li><b>Punycode (RFC 3492)</b> mengubah Unicode menjadi ASCII agar bisa disimpan di DNS. Browser modern menampilkan punycode (bukan Unicode) jika domain mencampur aksara (mis. Latin + Cyrillic) untuk melawan homograph.</li>
+  <li><b>Bit-flip</b>: operasi XOR satu bit pada kode ASCII (<span class="mono">ord(c) ^ (1 &lt;&lt; n)</span>), konsep yang sama dengan analisis error pada data biner.</li>
+  <li><b>Sertifikat TLS/X.509</b>: ditandatangani CA dengan kriptografi kunci publik (RSA/ECDSA). Gembok HTTPS hanya menjamin <i>kerahasiaan & integritas koneksi</i> ke domain tersebut, <b>bukan</b> bahwa domainnya asli. Penyerang dengan mudah mendapatkan sertifikat gratis untuk domain tiruan, sehingga umur sertifikat yang sangat baru menjadi sinyal risiko. Certificate Transparency (CT log) mencatat semua sertifikat yang terbit dan bisa dipantau untuk menemukan domain tiruan.</li>
+  <li><b>Email: SPF, DKIM, DMARC</b>. DKIM menandatangani email secara digital (RSA/Ed25519) sehingga penerima bisa memverifikasi email benar dari domain asli. DMARC memberi kebijakan jika verifikasi gagal.</li>
+  <li><b>QR code</b> memakai <i>Reed-Solomon error correction</i> (level L/M/Q/H, 7–30% data bisa dipulihkan). Karena itu stiker QR palsu yang ditempel di atas QR asli tetap terbaca dengan baik.</li>
+</ul>
+
+<h3>3. Quishing (QR phishing)</h3>
+<p>QR menyembunyikan URL dari mata manusia dan sering di-scan dengan HP yang tidak dilindungi filter email/web kantor. Pola umum: email "verifikasi MFA / dokumen bersama" berisi gambar QR, stiker QR palsu di meteran parkir, menu restoran, atau QRIS palsu.</p>
+
+<h3>4. Kasus nyata</h3>
+<ul>
+  <li><b>2017 – Demo homograph apple.com</b>: peneliti Xudong Zheng mendaftarkan <span class="mono">xn--80ak6aa92e.com</span> yang tampil sebagai "apple.com" di Chrome/Firefox saat itu, mendorong browser memperketat kebijakan IDN.</li>
+  <li><b>2017 – Typosquat paket npm & PyPI</b>: paket npm <span class="mono">crossenv</span> (meniru <span class="mono">cross-env</span>) mencuri environment variable; di PyPI ditemukan paket tiruan seperti <span class="mono">urlib3</span>.</li>
+  <li><b>2011 – Bitsquatting</b> (Artem Dinaburg, Black Hat): mendaftarkan domain bit-flip dari domain populer dan menerima trafik sungguhan dari perangkat dengan memori yang error.</li>
+  <li><b>2023 – Kampanye QR phishing tema Microsoft</b>: email palsu "aktifkan MFA/keamanan akun Microsoft" berisi QR yang mengarah ke halaman login palsu, menargetkan perusahaan energi besar di AS (dilaporkan Cofense).</li>
+  <li><b>Exchange kripto</b>: domain homograph/typosquat Binance, MyEtherWallet, dll. dipakai untuk mencuri seed phrase dan login.</li>
+</ul>
+
+<h3>5. Pertahanan</h3>
+<ul>
+  <li>Daftarkan sendiri varian domain paling berisiko (defensive registration) dan pantau dengan generator seperti aplikasi ini + CT log.</li>
+  <li>Terapkan SPF, DKIM, dan DMARC <span class="mono">p=reject</span> pada domain organisasi.</li>
+  <li>Sebelum membuka hasil scan QR: baca domainnya, waspadai shortener, IP, simbol @, dan TLD aneh. Jangan login dari halaman yang dibuka lewat QR.</li>
+  <li>Periksa stiker QR fisik (apakah ditempel di atas QR lain).</li>
+  <li>Gunakan password manager (tidak akan autofill di domain tiruan) dan MFA berbasis passkey/FIDO2 yang tahan phishing.</li>
+</ul>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🔎 Detail domain: <span class="mono">{{ d }}</span></h2>
+{% if public_demo %}
+<p class="panel">{{ error }}</p>
+{% else %}
+<form class="panel row"><input name="d" value="{{ d }}" placeholder="domain"><button>Periksa</button></form>
+{% if info %}
+<div class="grid2">
+  <div class="panel"><h3>DNS</h3>
+    {% if info.ips %}<p>Resolve ke: <span class="mono">{{ info.ips|join(', ') }}</span></p>{% else %}<p class="muted">Tidak resolve.</p>{% endif %}
+  </div>
+  <div class="panel"><h3>Registrasi (RDAP/WHOIS)</h3>
+    {% if info.rdap.ok %}
+      <p>Dibuat: <b>{{ info.rdap.created or '-' }}</b>{% if info.rdap.domain_age_days is not none %} ({{ info.rdap.domain_age_days }} hari lalu){% endif %}</p>
+      <p>Registrar: {{ info.rdap.registrar }}</p>
+      {% if info.rdap.domain_age_days is not none and info.rdap.domain_age_days < 90 %}<p class="lvl BAHAYA">Domain baru (&lt; 90 hari) — mencurigakan</p>{% endif %}
+    {% else %}<p class="muted">{{ info.rdap.error }}</p>{% endif %}
+  </div>
+  <div class="panel"><h3>Sertifikat TLS (X.509)</h3>
+    {% if info.ssl.ok %}
+      <table class="kv">
+        <tr><td>Subject (CN)</td><td class="mono">{{ info.ssl.subject }}</td></tr>
+        <tr><td>Issuer (CA)</td><td>{{ info.ssl.issuer }}</td></tr>
+        <tr><td>Berlaku</td><td>{{ info.ssl.valid_from }} s/d {{ info.ssl.valid_until }}</td></tr>
+        <tr><td>Umur sertifikat</td><td>{{ info.ssl.cert_age_days }} hari</td></tr>
+        <tr><td>Versi TLS</td><td>{{ info.ssl.tls_version }}</td></tr>
+        <tr><td>Cipher suite</td><td class="mono">{{ info.ssl.cipher }}</td></tr>
+        <tr><td>SAN</td><td class="mono">{{ info.ssl.san|join(', ') }}</td></tr>
+      </table>
+      <p class="muted small">Gembok HTTPS hanya membuktikan koneksi terenkripsi ke domain ini, <b>bukan</b> bahwa pemilik domain dapat dipercaya.</p>
+    {% else %}<p class="muted">{{ info.ssl.error }}</p>{% endif %}
+  </div>
+</div>
+<p class="muted">Waktu cek: {{ info.elapsed }} detik</p>
+{% endif %}
+{% endif %}
+{% endblock %}

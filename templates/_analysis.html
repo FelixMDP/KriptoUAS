@@ -1,0 +1,16 @@
+{# partial: menampilkan hasil analyze_url di variabel a #}
+<div class="analysis">
+  <div class="verdict lvl {{ a.level }}">{{ a.level }} · skor {{ a.score }}/100</div>
+  <p class="mono break">{{ a.input }}</p>
+  {% if a.unicode_host %}<p>Host Unicode: <span class="mono">{{ a.unicode_host }}</span> → DNS: <span class="mono">{{ a.punycode_host }}</span></p>{% endif %}
+  {% if a.closest_brand and a.closest_brand.similarity >= 60 %}<p class="muted small">Merek terdekat: {{ a.closest_brand.brand }} ({{ a.closest_brand.similarity }}% mirip)</p>{% endif %}
+  {% if a.findings %}
+  <ul class="findings">
+    {% for f in a.findings %}<li><b>+{{ f.points }}</b> {{ f.title }} — <span class="muted">{{ f.detail }}</span></li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">Tidak ada indikator phishing yang terdeteksi.</p>{% endif %}
+  {% if a.redirects %}
+  <p><b>Redirect chain:</b></p>
+  <ol class="small mono">{% for h in a.redirects %}<li>[{{ h.status }}] {{ h.url }}</li>{% endfor %}</ol>
+  {% endif %}
+</div>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🔤 Phishing Domain Generator</h2>
+{% if public_demo %}
+<p class="panel">Generator domain dinonaktifkan pada demo publik. Jalankan aplikasi secara lokal untuk menggunakan fitur ini.</p>
+{% else %}
+<form method="post" class="panel" id="dform">
+  <div class="row">
+    <input name="domain" placeholder="contoh: paypal.com atau bca.co.id" value="{{ domain or '' }}" required>
+    <button type="submit">Generate</button>
+  </div>
+  <details {{ 'open' if domain is not defined }}>
+    <summary>Pengaturan</summary>
+    <div class="techs">
+      {% for t in all_techniques %}
+      <label><input type="checkbox" name="tech" value="{{ t }}" {{ 'checked' if t in selected }}> {{ t }}</label>
+      {% endfor %}
+    </div>
+    <label><input type="checkbox" name="check_dns" {{ 'checked' if check_dns }}> Cek DNS (apakah domain sudah terdaftar/aktif) untuk</label>
+    <input type="number" name="limit" value="{{ limit }}" min="10" max="1000" class="small"> varian paling mirip
+  </details>
+</form>
+{% endif %}
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+{% if rows is defined %}
+<div class="stats">
+  <div><b>{{ total }}</b><span>varian dihasilkan</span></div>
+  {% if check_dns %}<div class="danger"><b>{{ registered }}</b><span>sudah aktif di DNS (dari {{ rows|length }} dicek)</span></div>{% endif %}
+  <div class="techcount">{% for t, n in per_tech %}<span class="tag">{{ t }}: {{ n }}</span>{% endfor %}</div>
+</div>
+<div class="row">
+  <button form="dform" formaction="/domain/export.json">⬇ JSON</button>
+  <button form="dform" formaction="/domain/export.csv">⬇ CSV</button>
+  <input id="filter" placeholder="filter tabel..." oninput="filterRows(this.value)">
+</div>
+<table id="tbl">
+  <thead><tr><th>#</th><th>Domain varian</th><th>Punycode (di DNS)</th><th>Teknik</th><th>Mirip</th>{% if check_dns %}<th>Status DNS</th>{% endif %}<th>Risiko</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td class="mono">{{ r.domain }} {% if r.is_idn %}<span class="tag idn">IDN</span>{% endif %}</td>
+    <td class="mono muted">{{ r.punycode if r.is_idn else '' }}</td>
+    <td><span class="tag">{{ r.technique }}</span></td>
+    <td>{{ r.similarity }}%</td>
+    {% if check_dns %}<td>{% if r.registered %}<span class="lvl BAHAYA">AKTIF</span> <small class="muted">{{ r.ips[:2]|join(', ') }}</small>{% else %}<span class="muted">tidak resolve</span>{% endif %}</td>{% endif %}
+    <td><span class="lvl {{ r.risk_level }}">{{ r.risk }} {{ r.risk_level }}</span></td>
+    <td>{% if r.registered %}<a href="/enrich?d={{ r.punycode }}" target="_blank">detail</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<script>
+function filterRows(q){q=q.toLowerCase();document.querySelectorAll('#tbl tbody tr').forEach(tr=>{tr.style.display=tr.innerText.toLowerCase().includes(q)?'':'none'})}
+</script>
+{% endif %}
+{% endblock %}

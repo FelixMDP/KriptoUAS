@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Phishing Domain Generator & Quishing Scanner</h1>
+  <p>Alat bantu tim keamanan untuk <b>menemukan domain tiruan</b> (typosquat / homograph) dari sebuah merek,
+     dan <b>memeriksa QR code</b> sebelum di-scan untuk mendeteksi <i>quishing</i> (QR phishing).</p>
+</section>
+<div class="cards">
+  <a class="card" href="/domain"><h3>🔤 Domain Generator</h3><p>Masukkan domain asli, hasilkan ratusan varian palsu (omission, homoglyph, bit-flip, TLD swap, ...), cek mana yang sudah aktif di DNS, beri skor risiko.</p></a>
+  <a class="card" href="/qr"><h3>📷 Quishing Scanner</h3><p>Upload foto QR (bisa banyak sekaligus) atau tempel URL. Aplikasi decode QR lalu menganalisis 12+ indikator phishing.</p></a>
+  <a class="card" href="/samples"><h3>🧪 QR Latihan</h3><p>Contoh QR berbahaya (memakai domain fiktif) untuk pelatihan awareness: shortener, homograph, simbol @, data URI.</p></a>
+  <a class="card" href="/learn"><h3>📚 Materi</h3><p>Ringkasan teori: typosquatting, IDN homograph & punycode, bitsquatting, TLS/sertifikat, kasus nyata, dan cara bertahan.</p></a>
+</div>
+{% endblock %}

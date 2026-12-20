@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🧪 QR Code Latihan (Security Awareness)</h2>
+<p class="muted">Semua contoh memakai domain fiktif/contoh. Klik kanan → simpan gambar, lalu coba upload di halaman <a href="/qr">Quishing Scanner</a>.</p>
+{% if not public_demo %}
+<form method="post" class="panel row">
+  <input name="payload" placeholder="Buat QR sendiri: ketik URL/teks" class="wide">
+  <button>Buat QR</button>
+</form>
+{% endif %}
+{% if custom %}
+<div class="panel result"><img src="{{ custom.img }}" class="qr" alt=""><div>{% set a = custom.analysis %}{% include "_analysis.html" %}
+<a download="qr_custom.png" href="{{ custom.img }}">⬇ download PNG</a></div></div>
+{% endif %}
+<div class="qrgrid">
+{% for s in samples %}
+  <div class="panel">
+    <h3>{{ s.title }}</h3>
+    <img src="{{ s.img }}" class="qr" alt="">
+    <a download="qr_{{ s.key }}.png" href="{{ s.img }}">⬇ download PNG</a>
+    {% set a = s.analysis %}{% include "_analysis.html" %}
+  </div>
+{% endfor %}
+</div>
+{% endblock %}
